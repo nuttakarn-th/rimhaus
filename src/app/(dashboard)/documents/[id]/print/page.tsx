@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation"
+import type { Metadata } from "next"
 import Link from "next/link"
 import { getDocument } from "@/actions/documents.actions"
 import { PrintDocButton } from "@/components/documents/PrintDocButton"
@@ -7,6 +8,13 @@ import { bahtText, buildDocFilename } from "@/lib/utils"
 
 function formatThaiDate(dateStr: string) {
   return new Date(dateStr).toLocaleDateString("th-TH", { year: "numeric", month: "numeric", day: "numeric" })
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params
+  const doc = await getDocument(id)
+  if (!doc) return {}
+  return { title: buildDocFilename(doc) }
 }
 
 export default async function DocumentPrintPage({
@@ -60,13 +68,13 @@ export default async function DocumentPrintPage({
       <div className="p-4 md:p-8 print:p-0">
         <DocScaler>
         <div
-          className="bg-white max-w-[794px] mx-auto shadow-sm print:shadow-none print:max-w-none print:w-full print:m-0 rounded-lg overflow-hidden print:overflow-visible print:rounded-none"
+          className="doc-print-scale bg-white max-w-[794px] mx-auto shadow-sm print:shadow-none print:max-w-none print:w-full print:m-0 rounded-lg overflow-hidden print:overflow-visible print:rounded-none"
           style={{ fontFamily: "'Noto Sans Thai', 'Sarabun', sans-serif" }}
         >
           <div className="p-8 print:p-0">
 
             {/* Header: issuer left, title+number right */}
-            <div className="flex justify-between items-start mb-6">
+            <div className="flex justify-between items-start mb-6 print:mb-3">
               <div className="text-sm leading-relaxed">
                 {doc.issuer_header_image_url && (
                   <div className="mb-2">
@@ -106,7 +114,7 @@ export default async function DocumentPrintPage({
             </div>
 
             {/* Customer */}
-            <div className="mb-5 text-sm">
+            <div className="mb-5 print:mb-3 text-sm print:text-xs">
               <div className="flex gap-4">
                 <span className="font-bold text-[hsl(25,20%,10%)] w-12 shrink-0">{isInvoice ? "ATTN:" : "เสนอ"}</span>
                 <span className="font-bold text-[hsl(25,20%,10%)]">{doc.customer_name ?? "—"}</span>
@@ -127,7 +135,7 @@ export default async function DocumentPrintPage({
 
             {/* Platforms */}
             {doc.platforms && doc.platforms.length > 0 && (
-              <div className="mb-4 flex gap-4 text-sm">
+              <div className="mb-4 print:mb-2 flex gap-4 text-sm print:text-xs">
                 <span className="font-bold text-[hsl(25,20%,10%)] w-12 shrink-0">Platform</span>
                 <span className="text-[hsl(25,10%,35%)]">
                   {doc.platforms.map(p => {
@@ -152,20 +160,20 @@ export default async function DocumentPrintPage({
               <tbody>
                 {doc.document_items?.map((item, i) => (
                   <tr key={item.id} className="border-b border-[hsl(35,20%,88%)]">
-                    <td className="py-1.5 px-3 text-center text-[hsl(25,10%,50%)]">{i + 1}</td>
-                    <td className="py-1.5 px-3 whitespace-pre-line leading-snug">{item.description}</td>
-                    <td className="py-1.5 px-3 text-center text-[hsl(25,10%,50%)]">{item.quantity}</td>
-                    <td className="py-1.5 px-3 text-right text-[hsl(25,10%,40%)]">
+                    <td className="py-1.5 print:py-1 px-3 text-center text-[hsl(25,10%,50%)]">{i + 1}</td>
+                    <td className="py-1.5 print:py-1 px-3 whitespace-pre-line leading-snug">{item.description}</td>
+                    <td className="py-1.5 print:py-1 px-3 text-center text-[hsl(25,10%,50%)]">{item.quantity}</td>
+                    <td className="py-1.5 print:py-1 px-3 text-right text-[hsl(25,10%,40%)]">
                       {item.unit_price.toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
-                    <td className="py-1.5 px-3 text-right font-medium">
+                    <td className="py-1.5 print:py-1 px-3 text-right font-medium">
                       {item.amount.toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
                   </tr>
                 ))}
-                {Array.from({ length: Math.max(0, 3 - (doc.document_items?.length ?? 0)) }).map((_, i) => (
+                {Array.from({ length: Math.max(0, 2 - (doc.document_items?.length ?? 0)) }).map((_, i) => (
                   <tr key={`empty-${i}`} className="border-b border-[hsl(35,20%,88%)]">
-                    <td className="py-1.5 px-3">&nbsp;</td>
+                    <td className="py-1.5 print:py-1 px-3">&nbsp;</td>
                     <td className="py-1.5 px-3" /><td className="py-1.5 px-3" /><td className="py-1.5 px-3" /><td className="py-1.5 px-3" />
                   </tr>
                 ))}
@@ -235,7 +243,7 @@ export default async function DocumentPrintPage({
 
             {/* Remarks */}
             {(remarkLines.length > 0 || doc.payment_terms || hasBank) && (
-              <div className="mt-4 text-xs text-[hsl(25,10%,30%)] space-y-2 print:break-inside-avoid">
+              <div className="mt-4 print:mt-2 text-xs print:text-[9px] text-[hsl(25,10%,30%)] space-y-2 print:space-y-1 print:break-inside-avoid">
                 {remarkLines.length > 0 && (
                   <div>
                     <div className="font-bold text-[hsl(25,20%,15%)]">หมายเหตุ :</div>
@@ -272,21 +280,21 @@ export default async function DocumentPrintPage({
             )}
 
             {/* Signature */}
-            <div className="mt-4 grid grid-cols-2 gap-4 print:break-inside-avoid">
-              <div className="border border-[hsl(35,20%,80%)] rounded p-3 text-xs text-center space-y-2">
+            <div className="mt-4 print:mt-2 grid grid-cols-2 gap-4 print:gap-2 print:break-inside-avoid">
+              <div className="border border-[hsl(35,20%,80%)] rounded p-3 print:p-2 text-xs print:text-[9px] text-center space-y-2 print:space-y-1">
                 <div className="font-bold text-[hsl(25,20%,15%)] text-left">
                   {isInvoice ? "ผู้รับงาน" : (isQuotation ? "ลูกค้า/ผู้อนุมัติ" : "ผู้จ่ายเงิน")}
                 </div>
-                <div className="h-8" />
+                <div className="h-8 print:h-5" />
                 <div className="border-b border-[hsl(25,20%,40%)] mx-4" />
                 <div className="text-[hsl(25,10%,45%)]">(........................................................)</div>
                 <div className="text-[hsl(25,10%,45%)]">วันที่...... /...... /......</div>
               </div>
-              <div className="border border-[hsl(35,20%,80%)] rounded p-3 text-xs text-center space-y-1.5">
+              <div className="border border-[hsl(35,20%,80%)] rounded p-3 print:p-2 text-xs print:text-[9px] text-center space-y-1.5 print:space-y-1">
                 <div className="font-bold text-[hsl(25,20%,15%)] text-left">
                   {isInvoice ? "ผู้ส่งงาน" : (isQuotation ? "ผู้เสนอราคา" : "ผู้รับเงิน")}
                 </div>
-                <div className="flex items-end justify-center h-10">
+                <div className="flex items-end justify-center h-10 print:h-6">
                   {doc.issuer_signature_url
                     ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={doc.issuer_signature_url} alt="ลายเซ็น" className="max-h-9 max-w-[140px] object-contain" />
                     : <div className="h-8" />
@@ -299,7 +307,7 @@ export default async function DocumentPrintPage({
             </div>
 
             {isQuotation && (doc.issuer_contact_line || doc.issuer_email) && (
-              <div className="mt-4 text-xs text-[hsl(25,10%,40%)] print:break-inside-avoid">
+              <div className="mt-4 print:mt-2 text-xs print:text-[9px] text-[hsl(25,10%,40%)] print:break-inside-avoid">
                 {doc.issuer_contact_line
                   ? <>ยืนยันใบเสนอราคา : โอนเงินและส่ง Line ยืนยันที่{" "}<span className="font-semibold text-[hsl(25,20%,15%)]">{doc.issuer_contact_line}</span></>
                   : <>ยืนยันใบเสนอราคา : โอนเงินและส่งเมลยืนยันที่{" "}<a href={`mailto:${doc.issuer_email}`} className="underline text-[hsl(24,85%,50%)]">{doc.issuer_email}</a></>

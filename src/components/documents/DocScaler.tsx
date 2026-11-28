@@ -29,6 +29,7 @@ export function DocScaler({ children }: { children: React.ReactNode }) {
         @media print {
           .doc-scaler { zoom: 1 !important; transform: none !important; }
           .doc-scaler-outer { width: 100% !important; overflow: visible !important; }
+          .doc-print-scale { zoom: 0.9; transform-origin: top left; }
         }
       `}</style>
       <div ref={containerRef} className="doc-scaler-outer w-full overflow-x-clip print:overflow-visible">
