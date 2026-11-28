@@ -243,7 +243,7 @@ export default async function DocumentPrintPage({
 
             {/* Remarks */}
             {(remarkLines.length > 0 || doc.payment_terms || hasBank) && (
-              <div className="mt-4 print:mt-2 text-xs print:text-[9px] text-[hsl(25,10%,30%)] space-y-2 print:space-y-1 print:break-inside-avoid">
+              <div className="mt-4 print:mt-2 text-xs print:text-[9px] text-[hsl(25,10%,30%)] space-y-2 print:space-y-2 print:break-inside-avoid">
                 {remarkLines.length > 0 && (
                   <div>
                     <div className="font-bold text-[hsl(25,20%,15%)]">หมายเหตุ :</div>
@@ -280,7 +280,7 @@ export default async function DocumentPrintPage({
             )}
 
             {/* Signature */}
-            <div className="mt-4 print:mt-2 grid grid-cols-2 gap-4 print:gap-2 print:break-inside-avoid">
+            <div className="mt-4 print:mt-5 grid grid-cols-2 gap-4 print:gap-3 print:break-inside-avoid">
               <div className="border border-[hsl(35,20%,80%)] rounded p-3 print:p-2 text-xs print:text-[9px] text-center space-y-2 print:space-y-1">
                 <div className="font-bold text-[hsl(25,20%,15%)] text-left">
                   {isInvoice ? "ผู้รับงาน" : (isQuotation ? "ลูกค้า/ผู้อนุมัติ" : "ผู้จ่ายเงิน")}
