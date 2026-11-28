@@ -23,9 +23,15 @@ export function DocScaler({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      {/* Reset zoom when printing so PDF output is full A4 size */}
-      <style>{`@media print { .doc-scaler { zoom: 1 !important; } }`}</style>
-      <div ref={containerRef} className="w-full overflow-x-clip print:overflow-visible">
+      {/* Force A4 paper with consistent margins on every device/browser */}
+      <style>{`
+        @page { size: A4 portrait; margin: 15mm; }
+        @media print {
+          .doc-scaler { zoom: 1 !important; transform: none !important; }
+          .doc-scaler-outer { width: 100% !important; overflow: visible !important; }
+        }
+      `}</style>
+      <div ref={containerRef} className="doc-scaler-outer w-full overflow-x-clip print:overflow-visible">
         <div className="doc-scaler" style={zoom < 1 ? { zoom } : undefined}>
           {children}
         </div>

@@ -60,7 +60,7 @@ export default async function DocumentPrintPage({
       <div className="p-4 md:p-8 print:p-0">
         <DocScaler>
         <div
-          className="min-w-[600px] bg-white max-w-[794px] mx-auto shadow-sm print:shadow-none print:max-w-none print:m-0 rounded-lg overflow-hidden print:overflow-visible print:rounded-none"
+          className="bg-white max-w-[794px] mx-auto shadow-sm print:shadow-none print:max-w-none print:w-full print:m-0 rounded-lg overflow-hidden print:overflow-visible print:rounded-none"
           style={{ fontFamily: "'Noto Sans Thai', 'Sarabun', sans-serif" }}
         >
           <div className="p-8 print:p-0">
@@ -235,7 +235,7 @@ export default async function DocumentPrintPage({
 
             {/* Remarks */}
             {(remarkLines.length > 0 || doc.payment_terms || hasBank) && (
-              <div className="mt-4 text-xs text-[hsl(25,10%,30%)] space-y-2">
+              <div className="mt-4 text-xs text-[hsl(25,10%,30%)] space-y-2 print:break-inside-avoid">
                 {remarkLines.length > 0 && (
                   <div>
                     <div className="font-bold text-[hsl(25,20%,15%)]">หมายเหตุ :</div>
@@ -272,7 +272,7 @@ export default async function DocumentPrintPage({
             )}
 
             {/* Signature */}
-            <div className="mt-4 grid grid-cols-2 gap-4">
+            <div className="mt-4 grid grid-cols-2 gap-4 print:break-inside-avoid">
               <div className="border border-[hsl(35,20%,80%)] rounded p-3 text-xs text-center space-y-2">
                 <div className="font-bold text-[hsl(25,20%,15%)] text-left">
                   {isInvoice ? "ผู้รับงาน" : (isQuotation ? "ลูกค้า/ผู้อนุมัติ" : "ผู้จ่ายเงิน")}
@@ -299,7 +299,7 @@ export default async function DocumentPrintPage({
             </div>
 
             {isQuotation && (doc.issuer_contact_line || doc.issuer_email) && (
-              <div className="mt-4 text-xs text-[hsl(25,10%,40%)]">
+              <div className="mt-4 text-xs text-[hsl(25,10%,40%)] print:break-inside-avoid">
                 {doc.issuer_contact_line
                   ? <>ยืนยันใบเสนอราคา : โอนเงินและส่ง Line ยืนยันที่{" "}<span className="font-semibold text-[hsl(25,20%,15%)]">{doc.issuer_contact_line}</span></>
                   : <>ยืนยันใบเสนอราคา : โอนเงินและส่งเมลยืนยันที่{" "}<a href={`mailto:${doc.issuer_email}`} className="underline text-[hsl(24,85%,50%)]">{doc.issuer_email}</a></>
