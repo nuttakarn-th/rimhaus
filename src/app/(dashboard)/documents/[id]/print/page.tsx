@@ -243,11 +243,11 @@ export default async function DocumentPrintPage({
 
             {/* Remarks */}
             {(remarkLines.length > 0 || doc.payment_terms || hasBank) && (
-              <div className="mt-4 print:mt-2 text-xs print:text-[9px] text-[hsl(25,10%,30%)] space-y-2 print:space-y-2 print:break-inside-avoid">
+              <div className="mt-4 print:mt-2 text-xs print:text-[9px] text-[hsl(25,10%,30%)] space-y-2 print:space-y-2 print:break-inside-avoid print:leading-relaxed">
                 {remarkLines.length > 0 && (
                   <div>
                     <div className="font-bold text-[hsl(25,20%,15%)]">หมายเหตุ :</div>
-                    <ul className="mt-0.5 space-y-0.5">
+                    <ul className="mt-0.5 space-y-0.5 print:space-y-1">
                       {remarkLines.map((line, i) => <li key={i} className="flex gap-1.5"><span>●</span><span>{line}</span></li>)}
                     </ul>
                   </div>
@@ -255,7 +255,7 @@ export default async function DocumentPrintPage({
                 {doc.payment_terms && (
                   <div>
                     <div className="font-bold text-[hsl(25,20%,15%)]">เงื่อนไขการชำระเงิน :</div>
-                    {doc.payment_terms.split("\n").filter(Boolean).map((line, i) => <div key={i} className="mt-0.5">● {line}</div>)}
+                    {doc.payment_terms.split("\n").filter(Boolean).map((line, i) => <div key={i} className="mt-0.5 print:mt-1">● {line}</div>)}
                   </div>
                 )}
                 {hasBank && (
