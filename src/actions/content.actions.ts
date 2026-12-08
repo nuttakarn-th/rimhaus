@@ -87,7 +87,7 @@ export async function getContentItems(filters?: { status?: string; review_job_id
     .from("content_items")
     .select("*")
     .eq("user_id", user.id)
-    .order("planned_date", { ascending: true, nullsFirst: false })
+    .order("updated_at", { ascending: false })
 
   if (filters?.status && filters.status !== "all") {
     query = query.eq("status", filters.status)
