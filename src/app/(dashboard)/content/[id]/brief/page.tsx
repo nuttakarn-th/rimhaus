@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation"
+import type { Metadata } from "next"
 import Link from "next/link"
 import { getContentItem } from "@/actions/content.actions"
 import { CONTENT_TYPES } from "@/lib/constants"
@@ -6,6 +7,18 @@ import { formatDateThai } from "@/lib/utils"
 import { PrintBriefButton } from "@/components/content/PrintBriefButton"
 
 const VIDEO_TYPES = ["short_video", "long_video", "story", "reel"]
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params
+  const item = await getContentItem(id)
+  if (!item) return {}
+  const now = new Date()
+  const dd = String(now.getDate()).padStart(2, "0")
+  const mm = String(now.getMonth() + 1).padStart(2, "0")
+  const yy = String(now.getFullYear()).slice(-2)
+  const name = item.title.replace(/\s+/g, "")
+  return { title: `${name}_${dd}${mm}${yy}_Draft` }
+}
 
 export default async function ContentBriefPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -18,6 +31,10 @@ export default async function ContentBriefPage({ params }: { params: Promise<{ i
 
   return (
     <div className="min-h-screen bg-[hsl(35,30%,97%)] print:min-h-0 print:bg-white">
+      <style>{`
+        @page { size: A4 portrait; margin: 15mm; }
+        @media print { .brief-doc-wrap { zoom: 0.9; } }
+      `}</style>
       {/* Controls — hidden on print */}
       <div className="print:hidden sticky top-0 z-10 bg-white border-b border-[hsl(35,20%,88%)] px-6 py-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -32,9 +49,9 @@ export default async function ContentBriefPage({ params }: { params: Promise<{ i
 
       {/* A4 Brief document */}
       <div className="p-4 md:p-8 print:p-0">
-        <div className="bg-white max-w-[794px] mx-auto shadow-sm print:shadow-none print:max-w-none print:m-0 rounded-lg overflow-hidden print:overflow-visible print:rounded-none">
+        <div className="brief-doc-wrap bg-white max-w-[794px] mx-auto shadow-sm print:shadow-none print:max-w-none print:m-0 rounded-lg overflow-hidden print:overflow-visible print:rounded-none">
           {/* Header */}
-          <div className="bg-[hsl(25,20%,15%)] text-white px-8 py-6 print:px-8 print:py-6">
+          <div className="bg-[hsl(25,20%,15%)] text-white px-8 py-6 print:px-6 print:py-4">
             <p className="text-xs text-[hsl(35,20%,70%)] uppercase tracking-widest mb-1">Content Brief</p>
             <h1 className="text-xl font-bold leading-snug">{item.title}</h1>
             <div className="flex items-center gap-4 mt-3 text-sm text-[hsl(35,20%,75%)] flex-wrap">
@@ -46,7 +63,7 @@ export default async function ContentBriefPage({ params }: { params: Promise<{ i
           </div>
 
           {/* Body */}
-          <div className="px-8 py-6 print:px-8 print:py-6 space-y-6">
+          <div className="px-8 py-6 print:px-6 print:py-4 space-y-6 print:space-y-4">
             {item.idea_notes && (
               <div>
                 <h2 className="text-xs font-bold uppercase tracking-widest text-[hsl(25,10%,55%)] mb-2">ไอเดีย / โน้ต</h2>
@@ -122,7 +139,7 @@ export default async function ContentBriefPage({ params }: { params: Promise<{ i
           </div>
 
           {/* Footer */}
-          <div className="px-8 py-4 border-t border-[hsl(35,20%,88%)] flex items-center justify-between text-xs text-[hsl(25,10%,60%)]">
+          <div className="px-8 py-4 print:px-6 print:py-2 border-t border-[hsl(35,20%,88%)] flex items-center justify-between text-xs text-[hsl(25,10%,60%)]">
             <span>Rimhaus — Content Brief</span>
             <span>{new Date().toLocaleDateString("th-TH", { year: "numeric", month: "long", day: "numeric" })}</span>
           </div>
