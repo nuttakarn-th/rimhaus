@@ -6,9 +6,10 @@ import { EmptyState } from "@/components/ui/EmptyState"
 import {
   Plus, Pencil, ExternalLink,
   Clapperboard, Film, ImageIcon, Layers, Video, FileText, CalendarDays,
+  ArrowUpDown,
 } from "lucide-react"
 import { CONTENT_STATUS_COLORS, CONTENT_STATUS_LABELS } from "@/lib/constants"
-import { formatDate, cn } from "@/lib/utils"
+import { cn } from "@/lib/utils"
 import { PlatformChip } from "@/components/ui/PlatformIcon"
 import type { ContentItem, ContentStatus } from "@/lib/types"
 
@@ -40,6 +41,22 @@ const STATUS_FILTERS = [
   { value: "ready",     label: "พร้อมโพส" },
   { value: "posted",    label: "โพสแล้ว" },
 ]
+
+// ── Helpers ─────────────────────────────────────────────────
+
+function relativeTimeThai(dateStr: string): string {
+  const d = new Date(dateStr)
+  const diffMs = Date.now() - d.getTime()
+  const mins = Math.floor(diffMs / 60000)
+  const hours = Math.floor(diffMs / 3600000)
+  const days = Math.floor(diffMs / 86400000)
+  if (mins < 1) return "เมื่อกี้"
+  if (mins < 60) return `${mins} นาทีที่แล้ว`
+  if (hours < 24) return `${hours} ชั่วโมงที่แล้ว`
+  if (days === 1) return "เมื่อวาน"
+  if (days < 7) return `${days} วันที่แล้ว`
+  return d.toLocaleDateString("th-TH", { day: "numeric", month: "short" })
+}
 
 // ── Row component ───────────────────────────────────────────
 
@@ -85,18 +102,16 @@ function ContentListRow({ item }: { item: ContentItem }) {
         </Link>
       </div>
 
-      {/* Platforms + date — own column, matches header w-32 */}
+      {/* Platforms + updated — own column, matches header w-32 */}
       <div className="hidden md:flex flex-col items-end gap-1 w-32 shrink-0">
         <div className="flex items-center gap-1 flex-wrap justify-end">
           {item.platforms.map(p => (
             <PlatformChip key={p} platform={p} size="xs" showLabel={false} />
           ))}
         </div>
-        {item.planned_date && (
-          <span className="text-[11px] text-[hsl(25,10%,55%)]">
-            📅 {formatDate(item.planned_date)}
-          </span>
-        )}
+        <span className="text-[11px] text-[hsl(25,10%,55%)]">
+          {relativeTimeThai(item.updated_at)}
+        </span>
       </div>
 
       {/* Actions — own column, matches header w-24 */}
@@ -122,11 +137,19 @@ function ContentListRow({ item }: { item: ContentItem }) {
 export default async function ContentPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>
+  searchParams: Promise<{ status?: string; sort?: string }>
 }) {
   const params = await searchParams
-  const items = await getContentItems({ status: params.status })
+  const activeSort = params.sort === "asc" ? "asc" : "desc"
+  const items = await getContentItems({ status: params.status, sort: activeSort })
   const activeStatus = params.status ?? "all"
+
+  const makeSortHref = (sort: string) => {
+    const p = new URLSearchParams()
+    if (activeStatus !== "all") p.set("status", activeStatus)
+    if (sort !== "desc") p.set("sort", sort)
+    return `/content${p.toString() ? `?${p}` : ""}`
+  }
 
   return (
     <div className="space-y-5">
@@ -173,7 +196,13 @@ export default async function ContentPage({
           <div className="hidden md:flex items-center gap-3 px-4 py-2 bg-[hsl(35,25%,96%)] text-[10px] font-semibold uppercase tracking-wider text-[hsl(25,10%,50%)]">
             <div className="w-12 shrink-0" />
             <div className="flex-1">ชื่อคอนเทนต์</div>
-            <div className="w-32 text-right">แพลตฟอร์ม / วันโพส</div>
+            <Link
+              href={makeSortHref(activeSort === "desc" ? "asc" : "desc")}
+              className="w-32 flex items-center justify-end gap-1 hover:text-[hsl(24,85%,50%)] transition-colors"
+            >
+              <ArrowUpDown className="w-3 h-3" />
+              {activeSort === "desc" ? "ใหม่ → เก่า" : "เก่า → ใหม่"}
+            </Link>
             <div className="w-24 text-right">การจัดการ</div>
           </div>
 

@@ -78,7 +78,7 @@ export async function deleteContentItem(id: string): Promise<ActionResult<void>>
   return { success: true, data: undefined }
 }
 
-export async function getContentItems(filters?: { status?: string; review_job_id?: string }) {
+export async function getContentItems(filters?: { status?: string; review_job_id?: string; sort?: string }) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return []
@@ -87,7 +87,7 @@ export async function getContentItems(filters?: { status?: string; review_job_id
     .from("content_items")
     .select("*")
     .eq("user_id", user.id)
-    .order("updated_at", { ascending: false })
+    .order("updated_at", { ascending: filters?.sort === "asc" })
 
   if (filters?.status && filters.status !== "all") {
     query = query.eq("status", filters.status)
